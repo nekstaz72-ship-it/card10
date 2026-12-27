@@ -4,19 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Вопрос, на который не скажут «Нет»</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg: #f5f6f8;
-      --card: #ffffff;
-      --stage: #f2f3f5;
-      --blue: #007AFF;
-      --blue-hover: #0066D6;
+      --page-bg: #ffffff;
+      --card-bg: #f3f4f6;
+      --card-border: rgba(15, 23, 42, 0.06);
+      --blue: #007aff;
+      --blue-hover: #0066d6;
       --text: #111827;
-      --muted: #6B7280;
+      --muted: #6b7280;
+      --shadow-no: 0 8px 22px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-yes: 0 8px 20px rgba(0, 122, 255, 0.28);
     }
 
     * {
@@ -27,45 +25,109 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg);
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--page-bg);
       color: var(--text);
-      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Карточка в стиле Apple / Telegram */
-    .apple-card {
-      background: var(--card);
-      border-radius: 28px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 28px;
     }
 
-    /* Интерактивная сцена для кнопок */
-    .stage-area {
+    .hidden {
+      display: none !important;
+    }
+
+    /* Переключатель режимов */
+    .tabs {
+      display: inline-flex;
+      background: #eceef2;
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font: 600 14px/1 inherit;
+      padding: 9px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Общая обёртка */
+    .wrap {
+      width: 100%;
+      max-width: 400px;
+    }
+
+    /* ============================================================
+       РЕЖИМ 1: ИНТЕРАКТИВНАЯ ОТКРЫТКА (СЦЕНА)
+       ============================================================ */
+    .stage {
       position: relative;
       width: 100%;
-      height: 300px;
-      background: var(--stage);
-      border-radius: 22px;
+      height: 460px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 30px;
       overflow: hidden;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
     }
 
-    @media (min-width: 640px) {
-      .stage-area {
-        height: 320px;
-      }
+    .stage-header {
+      position: relative;
+      z-index: 1;
+      padding: 34px 24px 12px;
+      text-align: center;
+      pointer-events: none;
     }
 
-    /* Базовые стили овальных кнопок */
+    .stage-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 8px;
+      min-height: 20px;
+      word-break: break-word;
+    }
+
+    .stage-question {
+      margin: 0;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    /* Овальные кнопки */
     .pill-btn {
       position: absolute;
-      width: 124px;
+      left: 0;
+      top: 0;
+      width: 128px;
       height: 52px;
       border: none;
-      border-radius: 9999px;
+      border-radius: 999px;
       font-family: inherit;
       font-size: 17px;
       font-weight: 600;
@@ -81,25 +143,21 @@
     .btn-yes {
       background: var(--blue);
       color: #ffffff;
-      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28);
-      transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: var(--shadow-yes);
       z-index: 2;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
     }
 
     .btn-yes:hover {
       background: var(--blue-hover);
-      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.35);
-    }
-
-    .btn-yes:active {
-      transform: scale(0.96);
+      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.36);
     }
 
     /* Кнопка «Нет» с честным 3D-переворотом */
     .btn-no {
       padding: 0;
       background: transparent;
-      perspective: 700px;
+      perspective: 750px;
       z-index: 3;
       will-change: transform;
       transform-origin: center center;
@@ -110,8 +168,9 @@
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
-      border-radius: 9999px;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 999px;
     }
 
     .btn-no.turned .btn-no-inner {
@@ -121,7 +180,7 @@
     .btn-no-face {
       position: absolute;
       inset: 0;
-      border-radius: 9999px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -133,24 +192,369 @@
 
     .btn-no-front {
       background: #ffffff;
-      color: #111827;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.05);
+      color: var(--text);
+      box-shadow: var(--shadow-no);
+      transform: rotateX(0deg);
     }
 
     .btn-no-back {
       background: var(--blue);
       color: #ffffff;
+      box-shadow: var(--shadow-yes);
       transform: rotateX(180deg);
-      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.28);
     }
 
-    /* Второй экран (финал) с эффектом растущего круга */
-    .finale-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: #9ca3af;
+      min-height: 22px;
+    }
+
+    .link-btn {
+      border: none;
+      background: none;
+      padding: 0;
+      font: 500 13px/1 inherit;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      color: var(--text);
+    }
+
+    /* ============================================================
+       РЕЖИМ 2: КОНСТРУКТОР
+       ============================================================ */
+    .builder-card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: 0 18px 46px rgba(15, 23, 42, 0.07);
+    }
+
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .theme-tile {
+      position: relative;
+      height: 86px;
+      border-radius: 16px;
+      border: 2.5px solid transparent;
+      padding: 8px 6px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .theme-tile:hover {
+      transform: translateY(-2px);
+    }
+
+    .theme-tile.active {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+    }
+
+    .theme-tile .tile-emoji {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .theme-tile .tile-label {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .tile-snow {
+      background: linear-gradient(160deg, #0b1b3d 0%, #173a75 100%);
+      color: #ffffff;
+    }
+
+    .tile-fireworks {
+      background: linear-gradient(160deg, #0c0724 0%, #2b185c 100%);
+      color: #ffffff;
+    }
+
+    .tile-hearts {
+      background: linear-gradient(160deg, #6b1035 0%, #d44d7a 100%);
+      color: #ffffff;
+    }
+
+    .tile-confetti {
+      background: linear-gradient(160deg, #fff1f5 0%, #ffe6d5 100%);
+      color: #111827;
+      border-color: rgba(15, 23, 42, 0.08);
+    }
+
+    .builder-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin: 0 0 10px;
+    }
+
+    /* Редактируемая карточка прямо в конструкторе */
+    .editable-stage {
+      background: var(--card-bg);
+      border-radius: 22px;
+      padding: 20px 16px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .inline-input {
+      width: 100%;
+      border: 1.5px solid transparent;
+      background: transparent;
+      text-align: center;
+      font-family: inherit;
+      outline: none;
+      border-radius: 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .inline-input:hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .inline-input:focus {
+      background: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .inline-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px 10px;
+      margin-bottom: 4px;
+    }
+
+    .inline-question {
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      padding: 8px 10px;
+      resize: none;
+      line-height: 1.2;
+      overflow: hidden;
+    }
+
+    .mock-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+      pointer-events: none;
+    }
+
+    .mock-pill {
+      width: 112px;
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .mock-yes {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(0, 122, 255, 0.25);
+    }
+
+    .mock-no {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      background: var(--card-bg);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      background: #ffffff;
+      border-color: var(--blue);
+    }
+
+    /* Тонкие настройки (FEAR / TRIES) */
+    details.tune-box {
+      background: #f8f9fb;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    details.tune-box summary {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.tune-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.tune-box summary::after {
+      content: "▾";
+      font-size: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    details.tune-box[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .tune-body {
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .range-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .range-val {
+      color: var(--blue);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    /* Блок готовой ссылки */
+    .share-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border-radius: 999px;
+      padding: 5px 5px 5px 14px;
+      margin-bottom: 10px;
+    }
+
+    .share-url {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .share-url strong {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font: 600 13px/1 inherit;
+      padding: 11px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      border: none;
+      background: var(--text);
+      color: #ffffff;
+      font: 600 14px/1 inherit;
+      padding: 13px 16px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-secondary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* ============================================================
+       ВТОРОЙ ЭКРАН (ФИНАЛ ПОСЛЕ «ДА») С РАСТУЩИМ КРУГОМ
+       ============================================================ */
+    .finale {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
@@ -160,7 +564,7 @@
       overflow: hidden;
     }
 
-    .finale-overlay.open {
+    .finale.open {
       pointer-events: auto;
     }
 
@@ -176,77 +580,123 @@
       position: relative;
       z-index: 2;
       text-align: center;
-      padding: 24px;
-      max-width: 520px;
+      padding: 28px 24px;
+      max-width: 480px;
       width: 100%;
+      color: #ffffff;
       opacity: 0;
       transform: translateY(18px) scale(0.96);
-      transition: opacity 0.55s ease 0.28s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
+      transition: opacity 0.55s ease 0.25s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
     }
 
-    .finale-overlay.open .finale-content {
+    .finale.open .finale-content {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
 
-    /* Превью карточек тем в конструкторе */
-    .theme-card {
-      position: relative;
-      border-radius: 18px;
-      height: 88px;
+    .finale-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .finale-title {
+      margin: 0 0 10px;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .finale-subtitle {
+      margin: 0 0 34px;
+      font-size: 17px;
+      font-weight: 500;
+      opacity: 0.88;
+      line-height: 1.35;
+    }
+
+    .finale-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .finale-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font: 600 14px/1 inherit;
       cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-      border: 2.5px solid transparent;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .theme-card:hover {
-      transform: translateY(-2px);
+    .finale-btn:active {
+      transform: scale(0.95);
     }
 
-    .theme-card.active {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.18);
+    .finale-btn-main {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
     }
 
-    .theme-snow {
-      background: linear-gradient(160deg, #0b1b3d 0%, #17376e 55%, #1d4b8f 100%);
+    .finale-btn-ghost {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
     }
 
-    .theme-fireworks {
-      background: linear-gradient(160deg, #0d0826 0%, #1e1348 55%, #341b66 100%);
+    /* Светлый стиль текста для темы «Конфетти» */
+    .finale.light-theme .finale-content {
+      color: #111827;
     }
 
-    .theme-hearts {
-      background: linear-gradient(160deg, #5e1135 0%, #a32656 55%, #df5d83 100%);
+    .finale.light-theme .finale-title {
+      text-shadow: none;
     }
 
-    .theme-confetti {
-      background: linear-gradient(160deg, #ff7eb3 0%, #ff758c 45%, #ffb347 100%);
+    .finale.light-theme .finale-badge {
+      background: rgba(17, 24, 39, 0.08);
     }
 
-    /* Ползунки */
-    input[type="range"] {
-      accent-color: var(--blue);
+    .finale.light-theme .finale-btn-main {
+      background: var(--blue);
+      color: #ffffff;
     }
 
-    /* Тост-уведомление */
+    .finale.light-theme .finale-btn-ghost {
+      background: rgba(255, 255, 255, 0.72);
+      color: #111827;
+      border-color: rgba(17, 24, 39, 0.12);
+    }
+
+    /* Тост */
     .toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      transform: translateX(-50%) translateY(16px);
       background: rgba(17, 24, 39, 0.92);
-      color: #fff;
+      color: #ffffff;
       padding: 10px 18px;
-      border-radius: 9999px;
-      font-size: 14px;
-      font-weight: 500;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      z-index: 100;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      backdrop-filter: blur(8px);
+      z-index: 200;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .toast.show {
@@ -255,231 +705,169 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+<body>
 
-  <!-- Переключатель режимов сверху -->
-  <div class="w-full max-w-[440px] flex justify-center mb-5">
-    <div class="inline-flex bg-gray-200/80 p-1 rounded-full backdrop-blur-sm">
-      <button id="tabCard" type="button"
-        class="px-5 py-2 rounded-full text-sm font-semibold transition-all bg-white text-gray-900 shadow-sm">
-        Открытка
-      </button>
-      <button id="tabBuilder" type="button"
-        class="px-5 py-2 rounded-full text-sm font-semibold transition-all text-gray-600 hover:text-gray-900">
-        Конструктор
-      </button>
-    </div>
+  <!-- Переключатель режимов (скрывается, если открыто по готовой #ссылке) -->
+  <div id="topTabs" class="tabs">
+    <button id="tabCard" type="button" class="tab-btn active">Открытка</button>
+    <button id="tabBuilder" type="button" class="tab-btn">Конструктор</button>
   </div>
 
-  <!-- РЕЖИМ 1: ИНТЕРАКТИВНАЯ ОТКРЫТКА -->
-  <main id="viewCard" class="w-full max-w-[440px]">
-    <div class="apple-card p-5 sm:p-7">
-      <!-- Шапка карточки -->
-      <div class="text-center mb-6 px-2">
-        <div id="cardName" class="text-sm font-medium text-gray-500 mb-1.5 min-h-[20px]">Аня</div>
-        <h1 id="cardQuestion" class="text-2xl sm:text-[26px] font-bold tracking-tight text-gray-900 leading-snug">
-          Встретим Новый год вместе?
-        </h1>
+  <!-- РЕЖИМ 1: ОТКРЫТКА -->
+  <main id="viewCard" class="wrap">
+    <div id="stage" class="stage">
+      <div id="stageHeader" class="stage-header">
+        <div id="cardName" class="stage-name">Аня</div>
+        <h1 id="cardQuestion" class="stage-question">Встретим Новый год вместе?</h1>
       </div>
 
-      <!-- Интерактивная сцена с кнопками -->
-      <div id="stage" class="stage-area">
-        <button id="btnYes" type="button" class="pill-btn btn-yes">Да</button>
-        <button id="btnNo" type="button" class="pill-btn btn-no" aria-label="Нет">
-          <div class="btn-no-inner">
-            <span class="btn-no-face btn-no-front">Нет</span>
-            <span class="btn-no-face btn-no-back">Да</span>
-          </div>
-        </button>
-      </div>
+      <button id="btnYes" type="button" class="pill-btn btn-yes">Да</button>
 
-      <!-- Деликатный индикатор внизу карточки -->
-      <div class="mt-4 flex items-center justify-between text-xs text-gray-400 px-1">
-        <span id="hintText">Попробуйте нажать «Нет»</span>
-        <button id="btnResetMini" type="button" class="hover:text-gray-600 transition-colors font-medium hidden">
-          Сбросить
-        </button>
-      </div>
+      <button id="btnNo" type="button" class="pill-btn btn-no" aria-label="Нет">
+        <div class="btn-no-inner">
+          <span class="btn-no-face btn-no-front">Нет</span>
+          <span class="btn-no-face btn-no-back">Да</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="card-footer">
+      <span id="hintText">Попробуйте нажать «Нет»</span>
+      <button id="btnResetMini" type="button" class="link-btn hidden">Сбросить</button>
     </div>
   </main>
 
-  <!-- РЕЖИМ 2: КОНСТРУКТОР ОТКРЫТКИ -->
-  <section id="viewBuilder" class="w-full max-w-[440px] hidden">
-    <div class="apple-card p-5 sm:p-7 space-y-5">
-      <div>
-        <h2 class="text-lg font-bold text-gray-900">Создать свою открытку</h2>
-        <p class="text-xs text-gray-500 mt-0.5">Вопрос зашифруется прямо в ссылке — без сервера и регистрации.</p>
-      </div>
-
-      <!-- Выбор темы неба -->
-      <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
-          Эффект после «Да»
-        </label>
-        <div class="grid grid-cols-2 gap-2.5" id="themeGrid">
-          <button type="button" data-theme="snow" class="theme-card theme-snow active p-3 flex flex-col justify-between text-left">
-            <span class="text-xl">❄️</span>
-            <div>
-              <div class="text-white font-semibold text-sm leading-tight">Снег</div>
-              <div class="text-blue-200 text-[11px]">Новый год</div>
-            </div>
-          </button>
-
-          <button type="button" data-theme="fireworks" class="theme-card theme-fireworks p-3 flex flex-col justify-between text-left">
-            <span class="text-xl">🎆</span>
-            <div>
-              <div class="text-white font-semibold text-sm leading-tight">Салют</div>
-              <div class="text-purple-200 text-[11px]">Открытка</div>
-            </div>
-          </button>
-
-          <button type="button" data-theme="hearts" class="theme-card theme-hearts p-3 flex flex-col justify-between text-left">
-            <span class="text-xl">💖</span>
-            <div>
-              <div class="text-white font-semibold text-sm leading-tight">Сердечки</div>
-              <div class="text-pink-100 text-[11px]">Свидание</div>
-            </div>
-          </button>
-
-          <button type="button" data-theme="confetti" class="theme-card theme-confetti p-3 flex flex-col justify-between text-left">
-            <span class="text-xl">🎉</span>
-            <div>
-              <div class="text-white font-semibold text-sm leading-tight">Конфетти</div>
-              <div class="text-amber-50 text-[11px]">День рождения</div>
-            </div>
-          </button>
-        </div>
-      </div>
-
-      <!-- Поля ввода текста -->
-      <div class="space-y-3">
-        <div>
-          <label for="inputName" class="block text-xs font-medium text-gray-600 mb-1">Имя получателя</label>
-          <input id="inputName" type="text" maxlength="40" placeholder="Например: Аня"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 border border-transparent focus:border-blue-500 focus:bg-white outline-none text-sm transition-all" />
-        </div>
-
-        <div>
-          <label for="inputQuestion" class="block text-xs font-medium text-gray-600 mb-1">Ваш вопрос</label>
-          <input id="inputQuestion" type="text" maxlength="100" placeholder="Встретим Новый год вместе?"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 border border-transparent focus:border-blue-500 focus:bg-white outline-none text-sm transition-all" />
-        </div>
-
-        <div>
-          <label for="inputAnswer" class="block text-xs font-medium text-gray-600 mb-1">Текст после нажатия «Да»</label>
-<input id="inputAnswer" type="text" maxlength="100" placeholder="Ура! До встречи ✨"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 border border-transparent focus:border-blue-500 focus:bg-white outline-none text-sm transition-all" />
-        </div>
-      </div>
-
-      <!-- Настройки поведения кнопки -->
-      <div class="bg-gray-50 rounded-2xl p-3.5 space-y-3 border border-gray-100">
-        <div class="flex items-center justify-between text-xs font-semibold text-gray-700">
-          <span>Пугливость кнопки (FEAR)</span>
-          <span id="fearVal" class="text-blue-600 font-bold">60 px</span>
-        </div>
-        <input id="rangeFear" type="range" min="20" max="220" step="5" value="60" class="w-full cursor-pointer" />
-
-        <div class="flex items-center justify-between text-xs font-semibold text-gray-700 pt-1">
-          <span>Попыток до переворота (TRIES)</span>
-          <span id="triesVal" class="text-blue-600 font-bold">5</span>
-        </div>
-        <input id="rangeTries" type="range" min="1" max="10" step="1" value="5" class="w-full cursor-pointer" />
-      </div>
-
-      <!-- Сгенерированная ссылка -->
-      <div class="space-y-2.5">
-        <div class="flex items-center gap-2 bg-gray-100 rounded-xl px-3 py-2.5">
-          <div id="shareUrlPreview" class="text-xs text-gray-600 font-mono truncate flex-1 select-all">
-            #...
-          </div>
-          <button id="btnCopyLink" type="button"
-            class="shrink-0 px-3.5 py-1.5 rounded-lg bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs font-semibold transition-colors">
-            Скопировать
-          </button>
-        </div>
-
-        <button id="btnPreviewCard" type="button"
-          class="w-full py-3 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-semibold transition-colors">
-          Проверить открытку
+  <!-- РЕЖИМ 2: КОНСТРУКТОР -->
+  <section id="viewBuilder" class="wrap hidden">
+    <div class="builder-card">
+      <div class="themes-grid" id="themesGrid">
+        <button type="button" class="theme-tile tile-snow active" data-theme="snow">
+          <span class="tile-emoji">❄️</span>
+          <span class="tile-label">Новый год</span>
+        </button>
+        <button type="button" class="theme-tile tile-fireworks" data-theme="fireworks">
+          <span class="tile-emoji">🎆</span>
+          <span class="tile-label">Открытка</span>
+        </button>
+        <button type="button" class="theme-tile tile-hearts" data-theme="hearts">
+          <span class="tile-emoji">💖</span>
+          <span class="tile-label">В кино</span>
+        </button>
+        <button type="button" class="theme-tile tile-confetti" data-theme="confetti">
+          <span class="tile-emoji">🎉</span>
+          <span class="tile-label">День рождения</span>
         </button>
       </div>
+
+      <p class="builder-hint">Нажмите на текст и напишите своё</p>
+
+      <div class="editable-stage">
+        <input id="inputName" class="inline-input inline-name" type="text" maxlength="40" placeholder="Имя получателя" />
+        <textarea id="inputQuestion" class="inline-input inline-question" rows="2" maxlength="110" placeholder="Ваш вопрос"></textarea>
+        <div class="mock-buttons">
+          <div class="mock-pill mock-yes">Да</div>
+          <div class="mock-pill mock-no">Нет</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="inputAnswer" class="field-label">Текст после нажатия «Да»</label>
+        <input id="inputAnswer" class="text-input" type="text" maxlength="100" placeholder="Договорились! ✨" />
+      </div>
+
+      <details class="tune-box">
+        <summary>Настройки поведения кнопки</summary>
+        <div class="tune-body">
+          <div>
+            <div class="range-row">
+              <span>Пугливость от мышки (FEAR)</span>
+              <span id="fearVal" class="range-val">60 px</span>
+            </div>
+            <input id="rangeFear" type="range" min="20" max="220" step="5" value="60" />
+          </div>
+          <div>
+            <div class="range-row">
+              <span>Попыток до переворота (TRIES)</span>
+              <span id="triesVal" class="range-val">5</span>
+            </div>
+            <input id="rangeTries" type="range" min="1" max="10" step="1" value="5" />
+          </div>
+        </div>
+      </details>
+
+      <div class="share-bar">
+        <div id="shareUrlPreview" class="share-url"></div>
+        <button id="btnCopyLink" type="button" class="btn-primary">Скопировать</button>
+      </div>
+
+      <button id="btnPreviewCard" type="button" class="btn-secondary">Проверить открытку</button>
     </div>
   </section>
 
-  <!-- ВТОРОЙ ЭКРАН (ФИНАЛ ПОСЛЕ «ДА») -->
-  <div id="finaleOverlay" class="finale-overlay">
+  <!-- ВТОРОЙ ЭКРАН (ФИНАЛ) -->
+  <div id="finaleOverlay" class="finale">
     <canvas id="skyCanvas"></canvas>
-
     <div class="finale-content">
-      <div id="finaleBadge" class="inline-block px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-white/90 text-xs font-medium mb-4">
-        Аня
-      </div>
-      <h2 id="finaleTitle" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3 drop-shadow-sm">
-        Ура! До встречи ✨
-      </h2>
-      <p id="finaleSubtitle" class="text-base sm:text-lg text-white/85 font-medium mb-10">
-        Встретим Новый год вместе?
-      </p>
-
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <button id="btnPlayAgain" type="button"
-          class="px-6 py-3 rounded-full bg-white text-gray-900 font-semibold text-sm shadow-lg hover:bg-gray-100 active:scale-95 transition-all">
-          Сыграть ещё раз
-        </button>
-        <button id="btnMakeOwn" type="button"
-          class="px-6 py-3 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white font-semibold text-sm border border-white/25 active:scale-95 transition-all">
-          Сделать свою
-        </button>
+      <div id="finaleBadge" class="finale-badge">Аня</div>
+      <h2 id="finaleTitle" class="finale-title">Договорились! ✨</h2>
+      <p id="finaleSubtitle" class="finale-subtitle">Встретим Новый год вместе?</p>
+      <div class="finale-actions">
+        <button id="btnPlayAgain" type="button" class="finale-btn finale-btn-main">Ещё раз</button>
+        <button id="btnMakeOwn" type="button" class="finale-btn finale-btn-ghost">Сделать свою</button>
       </div>
     </div>
   </div>
 
-  <!-- Тост-уведомление -->
-  <div id="toast" class="toast">Скопировано!</div>
+  <div id="toast" class="toast">Ссылка скопирована!</div>
 
   <script>
     // =========================================================================
-    // НАСТРОЙКИ ПОВЕДЕНИЯ КНОПКИ (можно менять прямо здесь)
+    // НАСТРОЙКИ ПО УМОЛЧАНИЮ (все главные числа в начале файла)
     // =========================================================================
-    const FEAR = 60;       // Расстояние в px, с которого кнопка «Нет» пугается курсора мыши
-    const TRIES = 5;       // Через сколько попыток кнопка сдаётся и переворачивается в «Да»
+    const FEAR = 60;       // Расстояние в px, с которого кнопка «Нет» пугается мышки
+    const TRIES = 5;       // На какую попытку кнопка переворачивается в «Да»
     const STIFFNESS = 260; // Жёсткость пружины
     const DAMPING = 24;    // Затухание пружины
 
     // =========================================================================
-    // СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // ТЕМЫ И СОСТОЯНИЕ
     // =========================================================================
     const THEMES = ['snow', 'fireworks', 'hearts', 'confetti'];
+
+    const PRESETS = {
+      snow:      { q: 'Встретим Новый год вместе?', a: 'Договорились! ✨' },
+      fireworks: { q: 'Можно тебя поздравить?',     a: 'С праздником! 🎆' },
+      hearts:    { q: 'Пойдём в кино?',             a: 'Ура! До встречи 💖' },
+      confetti:  { q: 'Отпразднуем вместе?',        a: 'С днём рождения! 🎉' }
+    };
+
     const state = {
       name: 'Аня',
-      question: 'Встретим Новый год вместе?',
-      answer: 'Ура! До встречи ✨',
+      question: PRESETS.snow.q,
+      answer: PRESETS.snow.a,
       theme: 'snow',
       fear: FEAR,
       tries: TRIES
     };
 
     // =========================================================================
-    // КОДИРОВАНИЕ И ДЕКОДИРОВАНИЕ В #HASH (UTF-8 -> BigInt -> Base62)
+    // КОДИРОВАНИЕ В #HASH (UTF-8 -> BigInt -> Base62)
     // =========================================================================
     const SAFE = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 
-    function encodeStateToHash(st) {
+    function encodeState(st) {
       try {
-        const themeIdx = Math.max(0, THEMES.indexOf(st.theme));
-        // Компактная строка через разделитель \x1f
-        const payload = [
+        const tIdx = Math.max(0, THEMES.indexOf(st.theme));
+        const raw = [
           st.name || '',
           st.question || '',
           st.answer || '',
-          String(themeIdx),
+          String(tIdx),
           String(st.fear),
           String(st.tries)
         ].join('\x1f');
 
-        const bytes = new TextEncoder().encode(payload);
-        // Ведущий байт 1 нужен, чтобы не терять ведущие нули при переводе в BigInt
+        const bytes = new TextEncoder().encode(raw);
         let n = 1n;
         for (let i = 0; i < bytes.length; i++) {
           n = (n << 8n) | BigInt(bytes[i]);
@@ -490,13 +878,12 @@
           code = SAFE[Number(n % 62n)] + code;
         }
         return code;
-      } catch (err) {
-        console.error('Ошибка кодирования:', err);
+      } catch (e) {
         return '';
       }
     }
 
-    function decodeHashToState(hashStr) {
+    function decodeHash(hashStr) {
       try {
         const clean = (hashStr || '').replace(/^#/, '').trim();
         if (!clean) return null;
@@ -516,24 +903,23 @@
         if (n !== 1n) return null;
         bytes.reverse();
 
-        const payload = new TextDecoder().decode(new Uint8Array(bytes));
-        const parts = payload.split('\x1f');
+        const raw = new TextDecoder().decode(new Uint8Array(bytes));
+        const parts = raw.split('\x1f');
         if (parts.length < 4) return null;
 
-        const themeIdx = parseInt(parts[3], 10);
-        const fearVal = parts[4] ? parseInt(parts[4], 10) : FEAR;
-        const triesVal = parts[5] ? parseInt(parts[5], 10) : TRIES;
+        const tIdx = parseInt(parts[3], 10);
+        const fVal = parts[4] ? parseInt(parts[4], 10) : FEAR;
+        const trVal = parts[5] ? parseInt(parts[5], 10) : TRIES;
 
         return {
           name: parts[0] || '',
-          question: parts[1] || 'Встретим Новый год вместе?',
-          answer: parts[2] || 'Ура! До встречи ✨',
-          theme: THEMES[themeIdx] || 'snow',
-          fear: Number.isFinite(fearVal) ? Math.min(220, Math.max(20, fearVal)) : FEAR,
-          tries: Number.isFinite(triesVal) ? Math.min(10, Math.max(1, triesVal)) : TRIES
+          question: parts[1] || PRESETS.snow.q,
+          answer: parts[2] || PRESETS.snow.a,
+          theme: THEMES[tIdx] || 'snow',
+          fear: Number.isFinite(fVal) ? Math.min(220, Math.max(20, fVal)) : FEAR,
+          tries: Number.isFinite(trVal) ? Math.min(10, Math.max(1, trVal)) : TRIES
         };
-      } catch (err) {
-        console.error('Ошибка декодирования:', err);
+      } catch (e) {
         return null;
       }
     }
@@ -541,20 +927,22 @@
     // =========================================================================
     // DOM-ЭЛЕМЕНТЫ
     // =========================================================================
+    const topTabs = document.getElementById('topTabs');
     const tabCard = document.getElementById('tabCard');
     const tabBuilder = document.getElementById('tabBuilder');
     const viewCard = document.getElementById('viewCard');
     const viewBuilder = document.getElementById('viewBuilder');
 
+    const stage = document.getElementById('stage');
+    const stageHeader = document.getElementById('stageHeader');
     const cardName = document.getElementById('cardName');
     const cardQuestion = document.getElementById('cardQuestion');
+    const btnYes = document.getElementById('btnYes');
+    const btnNo = document.getElementById('btnNo');
     const hintText = document.getElementById('hintText');
     const btnResetMini = document.getElementById('btnResetMini');
 
-    const stage = document.getElementById('stage');
-    const btnYes = document.getElementById('btnYes');
-    const btnNo = document.getElementById('btnNo');
-
+    const themeTiles = document.querySelectorAll('.theme-tile');
     const inputName = document.getElementById('inputName');
     const inputQuestion = document.getElementById('inputQuestion');
     const inputAnswer = document.getElementById('inputAnswer');
@@ -562,7 +950,6 @@
     const rangeTries = document.getElementById('rangeTries');
     const fearVal = document.getElementById('fearVal');
     const triesVal = document.getElementById('triesVal');
-    const themeCards = document.querySelectorAll('.theme-card');
     const shareUrlPreview = document.getElementById('shareUrlPreview');
     const btnCopyLink = document.getElementById('btnCopyLink');
     const btnPreviewCard = document.getElementById('btnPreviewCard');
@@ -577,104 +964,109 @@
     const toast = document.getElementById('toast');
 
     // =========================================================================
-    // ФИЗИКА И МЕХАНИКА УБЕГАЮЩЕЙ КНОПКИ «НЕТ»
+    // ФИЗИКА ПРУЖИНЫ И УБЕГАНИЕ КНОПКИ «НЕТ»
     // =========================================================================
-    const BTN_W = 124;
-    const BTN_H = 52;
-    const PAD = 14;
+    const PAD = 16;
 
-    let x = 0, y = 0;         // Текущие координаты кнопки «Нет» (левый верхний угол)
-    let toX = 0, toY = 0;     // Целевые координаты
-    let vx = 0, vy = 0;       // Скорость пружины
-    let yesRect = { x: 0, y: 0, w: BTN_W, h: BTN_H };
+    let btnW = 128;
+    let btnH = 52;
+    let minY = 140;
+    let yesRect = { x: 0, y: 0, w: 128, h: 52 };
+
+    let x = 0, y = 0;
+    let toX = 0, toY = 0;
+    let vx = 0, vy = 0;
+
     let attempts = 0;
     let isTurned = false;
-    let lastScareTime = 0;
-    let lastFrameTime = performance.now();
+    let turnedAt = 0;
+    let lastScare = 0;
+    let lastTick = performance.now();
 
-    // Проверка пересечения двух прямоугольников с небольшим запасом
     function hit(yes, a, b) {
-      const margin = 12;
+      const m = 14;
       return !(
-        a + BTN_W + margin < yes.x ||
-        a - margin > yes.x + yes.w ||
-        b + BTN_H + margin < yes.y ||
-        b - margin > yes.y + yes.h
+        a + btnW + m < yes.x ||
+        a - m > yes.x + yes.w ||
+        b + btnH + m < yes.y ||
+        b - m > yes.y + yes.h
       );
     }
 
-    // Расстановка кнопок в исходное положение по центру верхней части сцены
     function layoutButtons() {
       const sw = stage.clientWidth;
       const sh = stage.clientHeight;
       if (!sw || !sh) return;
 
-      const gap = Math.min(20, Math.max(12, sw * 0.05));
-      const totalW = BTN_W * 2 + gap;
-      const startX = Math.max(PAD, (sw - totalW) / 2);
-      const startY = Math.max(24, sh * 0.14);
+      btnW = btnNo.offsetWidth || 128;
+      btnH = btnNo.offsetHeight || 52;
 
-      yesRect = { x: startX, y: startY, w: BTN_W, h: BTN_H };
-      btnYes.style.left = ${yesRect.x}px;
-      btnYes.style.top = ${yesRect.y}px;
+      const headerBottom = stageHeader.offsetTop + stageHeader.offsetHeight;
+      minY = Math.min(sh - btnH * 2 - PAD, headerBottom + 18);
 
-      // Сброс позиции кнопки «Нет»
-      x = toX = Math.min(sw - BTN_W - PAD, startX + BTN_W + gap);
+      const gap = Math.min(18, Math.max(10, sw - btnW * 2 - PAD * 2));
+      const startX = Math.max(PAD, (sw - (btnW * 2 + gap)) / 2);
+      const startY = minY + 10;
+
+      yesRect = { x: startX, y: startY, w: btnW, h: btnH };
+      btnYes.style.transform = `translate3d(${yesRect.x}px, ${yesRect.y}px, 0)`;
+
+      x = toX = Math.min(sw - btnW - PAD, startX + btnW + gap);
       y = toY = startY;
       vx = 0;
       vy = 0;
-      btnNo.style.left = '0px';
-      btnNo.style.top = '0px';
-      btnNo.style.transform = translate3d(${x}px, ${y}px, 0);
+      btnNo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     }
 
-    // Сброс состояния попыток
-    function resetCardGame() {
+    function resetGame() {
       attempts = 0;
       isTurned = false;
+      turnedAt = 0;
       btnNo.classList.remove('turned');
       hintText.textContent = 'Попробуйте нажать «Нет»';
       btnResetMini.classList.add('hidden');
       layoutButtons();
     }
 
-    // Побег кнопки от точки (px, py) в координатах сцены
-    function scareButton(px, py) {
+    function distToNo(px, py) {
+      const rx = Math.max(x, Math.min(px, x + btnW));
+      const ry = Math.max(y, Math.min(py, y + btnH));
+      return Math.hypot(px - rx, py - ry);
+    }
+
+    function scare(px, py) {
       if (isTurned) return;
 
       const now = performance.now();
-      // Небольшой антидребезг, чтобы один жест не засчитался дважды
-      if (now - lastScareTime < 140) return;
-      lastScareTime = now;
+      if (now - lastScare < 130) return;
+      lastScare = now;
 
       attempts++;
       btnResetMini.classList.remove('hidden');
 
-      // На TRIES-ю попытку кнопка сдаётся и переворачивается в «Да»
       if (attempts >= state.tries) {
         isTurned = true;
+        turnedAt = now;
         btnNo.classList.add('turned');
-        hintText.textContent = 'Кажется, вариантов больше нет 😉';
+        hintText.textContent = 'Вариантов больше нет 😉';
         return;
       }
 
       const sw = stage.clientWidth;
       const sh = stage.clientHeight;
-      const maxX = Math.max(PAD, sw - BTN_W - PAD);
-      const maxY = Math.max(PAD, sh - BTN_H - PAD);
+      const maxX = Math.max(PAD, sw - btnW - PAD);
+      const maxY = Math.max(minY, sh - btnH - PAD);
 
       let best = -1;
       let nextX = toX;
       let nextY = toY;
-      // Примеряем 12 случайных мест и выбираем самое далёкое от курсора/пальца
+
       for (let i = 0; i < 12; i++) {
         const a = PAD + Math.random() * (maxX - PAD);
-        const b = PAD + Math.random() * (maxY - PAD);
+        const b = minY + Math.random() * (maxY - minY);
         if (hit(yesRect, a, b)) continue;
 
-        const cx = a + BTN_W / 2;
-        const cy = b + BTN_H / 2;
-        const far = Math.hypot(cx - px, cy - py);
+        const far = Math.hypot(a + btnW / 2 - px, b + btnH / 2 - py);
         if (far < best) continue;
 
         best = far;
@@ -682,62 +1074,57 @@
         nextY = b;
       }
 
+      // Резерв, если сцена слишком тесная и все 12 точек попали в «Да»
+      if (best === -1) {
+        nextX = px < sw / 2 ? maxX : PAD;
+        nextY = maxY;
+      }
+
       toX = nextX;
       toY = nextY;
     }
 
-    // Расстояние от точки (px, py) до прямоугольника кнопки «Нет»
-    function distToNoButton(px, py) {
-      const rx = Math.max(x, Math.min(px, x + BTN_W));
-      const ry = Math.max(y, Math.min(py, y + BTN_H));
-      return Math.hypot(px - rx, py - ry);
-    }
-
-    // Слушаем pointerdown (мгновенно на тач-экранах, до клика)
     stage.addEventListener('pointerdown', (e) => {
       if (isTurned) return;
       const rect = stage.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
 
-      // Если касание попало в кнопку «Нет» или рядом с ней
-      if (distToNoButton(px, py) <= 18) {
+      if (distToNo(px, py) <= 22) {
         e.preventDefault();
-        scareButton(px, py);
+        scare(px, py);
       }
     });
 
-    // Слушаем pointermove (на десктопе — пугается курсора ближе state.fear px)
     stage.addEventListener('pointermove', (e) => {
       if (isTurned || e.pointerType === 'touch') return;
       const rect = stage.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
 
-      if (distToNoButton(px, py) < state.fear) {
-        scareButton(px, py);
+      if (distToNo(px, py) < state.fear) {
+        scare(px, py);
       }
     });
 
-    // Клик по кнопке «Нет» срабатывает только после её переворота в «Да»
     btnNo.addEventListener('click', (e) => {
-      if (!isTurned) {
+      // Защита от мгновенного клика в тот же момент, когда кнопка перевернулась
+      if (!isTurned || performance.now() - turnedAt < 450) {
         e.preventDefault();
         return;
       }
-      openFinaleFromButton(btnNo);
+      openFinale(btnNo);
     });
 
     btnYes.addEventListener('click', () => {
-      openFinaleFromButton(btnYes);
+      openFinale(btnYes);
     });
 
-    btnResetMini.addEventListener('click', resetCardGame);
+    btnResetMini.addEventListener('click', resetGame);
 
-    // Цикл пружинной физики (requestAnimationFrame)
     function tickSpring(now) {
-      const dt = Math.min(0.032, (now - lastFrameTime) / 1000);
-      lastFrameTime = now;
+      const dt = Math.min(0.032, (now - lastTick) / 1000);
+      lastTick = now;
 
       vx += (toX - x) * STIFFNESS * dt;
       vx -= vx * DAMPING * dt;
@@ -747,55 +1134,57 @@
       vy -= vy * DAMPING * dt;
       y += vy * dt;
 
-      // Лёгкое вытягивание (squash & stretch) по вектору скорости
       const speed = Math.hypot(vx, vy);
-      if (speed > 20) {
-        const angle = Math.atan2(vy, vx);
-        const stretch = Math.min(0.18, speed / 3200);
+      if (speed > 24) {
+        const ang = Math.atan2(vy, vx);
+        const stretch = Math.min(0.18, speed / 3000);
         const sx = 1 + stretch;
-        const sy = 1 - stretch * 0.55;
-        btnNo.style.transform = translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${angle.toFixed(3)}rad) scale(${sx.toFixed(3)}, ${sy.toFixed(3)}) rotate(${(-angle).toFixed(3)}rad);
+        const sy = 1 - stretch * 0.52;
+        btnNo.style.transform =
+          `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) ` +
+          `rotate(${ang.toFixed(3)}rad) scale(${sx.toFixed(3)}, ${sy.toFixed(3)}) rotate(${(-ang).toFixed(3)}rad)`;
       } else {
-        btnNo.style.transform = translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0);
+        btnNo.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
       }
 
       requestAnimationFrame(tickSpring);
     }
 
     // =========================================================================
-    // ВТОРОЙ ЭКРАН (ФИНАЛ) И 4 ТЕМЫ НА CANVAS
+    // ВТОРОЙ ЭКРАН (ФИНАЛ) И 4 АНИМАЦИИ НА CANVAS
     // =========================================================================
-    let skyAnimId = null;
-    let skyParticles = [];
-    let skyStars = [];
-    let skyRockets = [];
+    let skyRaf = null;
+    let particles = [];
+    let stars = [];
+    let rockets = [];
     let skyTime = 0;
 
-    function openFinaleFromButton(btnEl) {
+    function openFinale(btnEl) {
       const rect = btnEl.getBoundingClientRect();
       const cx = Math.round(rect.left + rect.width / 2);
       const cy = Math.round(rect.top + rect.height / 2);
+      const maxR = Math.ceil(
+        Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy))
+      ) + 30;
 
-      // Обновляем тексты финала
-      finaleBadge.textContent = state.name || 'Ура!';
+      finaleOverlay.classList.toggle('light-theme', state.theme === 'confetti');
+      finaleBadge.textContent = state.name;
       finaleBadge.style.display = state.name ? 'inline-block' : 'none';
-      finaleTitle.textContent = state.answer || 'Ура! До встречи ✨';
+      finaleTitle.textContent = state.answer || 'Договорились! ✨';
       finaleSubtitle.textContent = state.question || '';
-      // Ставим стартовый круг точно в центр нажатой кнопки без анимации
+
       finaleOverlay.style.transition = 'none';
-      finaleOverlay.style.clipPath = circle(0px at ${cx}px ${cy}px);
-      finaleOverlay.style.webkitClipPath = circle(0px at ${cx}px ${cy}px);
+      finaleOverlay.style.clipPath = `circle(0px at ${cx}px ${cy}px)`;
+      finaleOverlay.style.webkitClipPath = `circle(0px at ${cx}px ${cy}px)`;
       finaleOverlay.classList.remove('open');
 
-      // Запускаем Canvas-анимацию неба
-      startSkyAnimation(state.theme);
+      startSky(state.theme);
 
-      // Принудительный reflow, затем плавное расширение круга
       void finaleOverlay.offsetWidth;
       finaleOverlay.style.transition = '';
       finaleOverlay.classList.add('open');
-      finaleOverlay.style.clipPath = circle(150vmax at ${cx}px ${cy}px);
-      finaleOverlay.style.webkitClipPath = circle(150vmax at ${cx}px ${cy}px);
+      finaleOverlay.style.clipPath = `circle(${maxR}px at ${cx}px ${cy}px)`;
+      finaleOverlay.style.webkitClipPath = `circle(${maxR}px at ${cx}px ${cy}px)`;
     }
 
     function closeFinale() {
@@ -803,45 +1192,84 @@
       finaleOverlay.style.clipPath = 'circle(0px at 50% 50%)';
       finaleOverlay.style.webkitClipPath = 'circle(0px at 50% 50%)';
       setTimeout(() => {
-        if (!finaleOverlay.classList.contains('open')) {
-          stopSkyAnimation();
-        }
+        if (!finaleOverlay.classList.contains('open')) stopSky();
       }, 900);
     }
 
     btnPlayAgain.addEventListener('click', () => {
       closeFinale();
-      resetCardGame();
+      resetGame();
     });
 
     btnMakeOwn.addEventListener('click', () => {
       closeFinale();
+      topTabs.classList.remove('hidden');
       switchMode('builder');
     });
 
-    function resizeSkyCanvas() {
+    function resizeSky() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = window.innerWidth;
       const h = window.innerHeight;
       skyCanvas.width = Math.floor(w * dpr);
       skyCanvas.height = Math.floor(h * dpr);
-      const ctx = skyCanvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      skyCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function stopSkyAnimation() {
-      if (skyAnimId) {
-        cancelAnimationFrame(skyAnimId);
-        skyAnimId = null;
+    function stopSky() {
+      if (skyRaf) {
+        cancelAnimationFrame(skyRaf);
+        skyRaf = null;
       }
     }
 
-    function startSkyAnimation(theme) {
-      stopSkyAnimation();
-      resizeSkyCanvas();
-      skyParticles = [];
-      skyStars = [];
-      skyRockets = [];
+    function spawnRocket(w, h) {
+      const palette = ['#ff5e7e', '#ffd166', '#4cc9f0', '#c77dff', '#80ed99', '#ff9f1c'];
+      rockets.push({
+        x: w * (0.16 + Math.random() * 0.68),
+        y: h + 10,
+        targetY: h * (0.16 + Math.random() * 0.36),
+        vy: -(460 + Math.random() * 170),
+        color: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+
+    function burstRocket(r) {
+      const count = 46 + Math.floor(Math.random() * 24);
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+        const sp = 70 + Math.random() * 195;
+        particles.push({
+          x: r.x,
+          y: r.y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          life: 1,
+          decay: 0.72 + Math.random() * 0.5,
+          color: r.color,
+          size: 1.8 + Math.random() * 2
+        });
+      }
+    }
+
+    function drawHeart(ctx, hx, hy, size) {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.beginPath();
+      const s = size * 0.5;
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(s, -s * 0.6, s * 1.4, s * 0.6, 0, s * 1.45);
+      ctx.bezierCurveTo(-s * 1.4, s * 0.6, -s, -s * 0.6, 0, s * 0.35);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function startSky(theme) {
+      stopSky();
+      resizeSky();
+      particles = [];
+      stars = [];
+      rockets = [];
       skyTime = 0;
 
       const w = window.innerWidth;
@@ -849,7 +1277,7 @@
 
       if (theme === 'snow') {
         for (let i = 0; i < 70; i++) {
-          skyStars.push({
+          stars.push({
             x: Math.random() * w,
             y: Math.random() * h,
             r: 0.6 + Math.random() * 1.4,
@@ -858,53 +1286,56 @@
           });
         }
         for (let i = 0; i < 110; i++) {
-          const depth = Math.random();
-          skyParticles.push({
+          const d = Math.random();
+          particles.push({
             x: Math.random() * w,
             y: Math.random() * h,
-            r: 1.5 + depth * 3.8,
-            vy: 28 + depth * 65,
+            r: 1.5 + d * 3.8,
+            vy: 26 + d * 64,
             vx: -12 + Math.random() * 24,
             wobble: Math.random() * Math.PI * 2,
-            alpha: 0.35 + depth * 0.65
+            alpha: 0.35 + d * 0.65
           });
         }
       } else if (theme === 'fireworks') {
         for (let i = 0; i < 65; i++) {
-          skyStars.push({
+          stars.push({
             x: Math.random() * w,
-            y: Math.random() * h * 0.75,
+            y: Math.random() * h * 0.78,
             r: 0.5 + Math.random() * 1.3,
             phase: Math.random() * Math.PI * 2,
-            speed: 1.2 + Math.random() * 2.5
+            speed: 1.2 + Math.random() * 2.4
           });
         }
-        // Сразу запускаем пару салютов
         spawnRocket(w, h);
-        setTimeout(() => spawnRocket(w, h), 250);
+        setTimeout(() => {
+          if (finaleOverlay.classList.contains('open') && state.theme === 'fireworks') {
+            spawnRocket(window.innerWidth, window.innerHeight);
+          }
+        }, 280);
       } else if (theme === 'hearts') {
         const colors = ['#ffb3c6', '#ff8fab', '#ffccd5', '#ffffff', '#ff758f'];
         for (let i = 0; i < 42; i++) {
-          const depth = Math.random();
-          skyParticles.push({
+          const d = Math.random();
+          particles.push({
             x: Math.random() * w,
             y: Math.random() * h,
-            size: 10 + depth * 22,
-            vy: -(25 + depth * 55),
+            size: 11 + d * 22,
+            vy: -(24 + d * 54),
             wobble: Math.random() * Math.PI * 2,
-            alpha: 0.25 + depth * 0.55,
+            alpha: 0.25 + d * 0.55,
             color: colors[Math.floor(Math.random() * colors.length)]
           });
         }
       } else if (theme === 'confetti') {
-     const colors = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#007aff', '#af52de', '#ff2d55', '#ffffff'];
+        const colors = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#007aff', '#af52de', '#ff2d55'];
         for (let i = 0; i < 120; i++) {
-          skyParticles.push({
+          particles.push({
             x: Math.random() * w,
             y: Math.random() * h - h * 0.2,
             w: 7 + Math.random() * 7,
             h: 4 + Math.random() * 5,
-            vy: 60 + Math.random() * 110,
+            vy: 65 + Math.random() * 115,
             vx: -35 + Math.random() * 70,
             rot: Math.random() * Math.PI * 2,
             vRot: -5 + Math.random() * 10,
@@ -916,58 +1347,17 @@
       }
 
       let prev = performance.now();
-      function loop(now) {
+      function frame(now) {
         const dt = Math.min(0.04, (now - prev) / 1000);
         prev = now;
         skyTime += dt;
-        drawSkyFrame(theme, dt);
-        skyAnimId = requestAnimationFrame(loop);
+        drawSky(theme, dt);
+        skyRaf = requestAnimationFrame(frame);
       }
-      skyAnimId = requestAnimationFrame(loop);
+      skyRaf = requestAnimationFrame(frame);
     }
 
-    function spawnRocket(w, h) {
-      const colors = ['#ff5e7e', '#ffd166', '#4cc9f0', '#b5179e', '#80ed99', '#ff9f1c'];
-      skyRockets.push({
-        x: w * (0.18 + Math.random() * 0.64),
-        y: h + 10,
-        targetY: h * (0.16 + Math.random() * 0.36),
-        vy: -(440 + Math.random() * 160),
-        color: colors[Math.floor(Math.random() * colors.length)]
-      });
-    }
-
-    function explodeRocket(r) {
-      const count = 48 + Math.floor(Math.random() * 24);
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-        const speed = 70 + Math.random() * 190;
-        skyParticles.push({
-          x: r.x,
-          y: r.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1,
-          decay: 0.75 + Math.random() * 0.55,
-          color: r.color,
-          size: 1.8 + Math.random() * 2
-        });
-      }
-    }
-
-    function drawHeart(ctx, x, y, size) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.beginPath();
-      const s = size * 0.5;
-      ctx.moveTo(0, s * 0.35);
-      ctx.bezierCurveTo(s, -s * 0.6, s * 1.4, s * 0.6, 0, s * 1.45);
-      ctx.bezierCurveTo(-s * 1.4, s * 0.6, -s, -s * 0.6, 0, s * 0.35);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function drawSkyFrame(theme, dt) {
+    function drawSky(theme, dt) {
       const ctx = skyCanvas.getContext('2d');
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -980,17 +1370,15 @@
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
 
-        // Звёзды
-        for (const s of skyStars) {
+        for (const s of stars) {
           const a = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(skyTime * s.speed + s.phase));
-          ctx.fillStyle = rgba(255,255,255,${a.toFixed(2)});
+          ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Снежинки
-        for (const p of skyParticles) {
+        for (const p of particles) {
           p.wobble += dt * 1.4;
           p.x += (p.vx + Math.sin(p.wobble) * 18) * dt;
           p.y += p.vy * dt;
@@ -998,7 +1386,7 @@
           if (p.x > w + 10) p.x = -10;
           if (p.x < -10) p.x = w + 10;
 
-          ctx.fillStyle = rgba(255,255,255,${p.alpha.toFixed(2)});
+          ctx.fillStyle = `rgba(255,255,255,${p.alpha.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
@@ -1010,20 +1398,19 @@
         g.addColorStop(1, '#2b1657');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
-        for (const s of skyStars) {
+
+        for (const s of stars) {
           const a = 0.2 + 0.6 * (0.5 + 0.5 * Math.sin(skyTime * s.speed + s.phase));
-          ctx.fillStyle = rgba(255,255,255,${a.toFixed(2)});
+          ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        if (Math.random() < dt * 1.65) {
-          spawnRocket(w, h);
-        }
+        if (Math.random() < dt * 1.7) spawnRocket(w, h);
 
-        for (let i = skyRockets.length - 1; i >= 0; i--) {
-          const r = skyRockets[i];
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
           r.y += r.vy * dt;
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
@@ -1031,22 +1418,22 @@
           ctx.fill();
 
           if (r.y <= r.targetY) {
-            explodeRocket(r);
-            skyRockets.splice(i, 1);
+            burstRocket(r);
+            rockets.splice(i, 1);
           }
         }
 
-        for (let i = skyParticles.length - 1; i >= 0; i--) {
-          const p = skyParticles[i];
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vy += 120 * dt; // гравитация
+          p.vy += 120 * dt;
           p.vx *= 0.985;
           p.vy *= 0.985;
           p.life -= p.decay * dt;
 
           if (p.life <= 0) {
-            skyParticles.splice(i, 1);
+            particles.splice(i, 1);
             continue;
           }
 
@@ -1065,14 +1452,11 @@
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
 
-        for (const p of skyParticles) {
+        for (const p of particles) {
           p.wobble += dt * 1.5;
           p.y += p.vy * dt;
           p.x += Math.sin(p.wobble) * 20 * dt;
-          if (p.y < -40) {
-            p.y = h + 30;
-            p.x = Math.random() * w;
-          }
+          if (p.y < -40) { p.y = h + 30; p.x = Math.random() * w; }
 
           ctx.globalAlpha = p.alpha;
           ctx.fillStyle = p.color;
@@ -1081,22 +1465,19 @@
         ctx.globalAlpha = 1;
       } else if (theme === 'confetti') {
         const g = ctx.createLinearGradient(0, 0, w, h);
-        g.addColorStop(0, '#ff6a88');
-        g.addColorStop(0.5, '#ff99ac');
-        g.addColorStop(1, '#ffb347');
+        g.addColorStop(0, '#fff5f7');
+        g.addColorStop(0.55, '#ffe8ef');
+        g.addColorStop(1, '#fff3e0');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
 
-        for (const p of skyParticles) {
+        for (const p of particles) {
           p.y += p.vy * dt;
           p.x += p.vx * dt;
           p.rot += p.vRot * dt;
           p.flip += p.vFlip * dt;
 
-          if (p.y > h + 20) {
-            p.y = -20;
-            p.x = Math.random() * w;
-          }
+          if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
           if (p.x > w + 20) p.x = -20;
           if (p.x < -20) p.x = w + 20;
 
@@ -1114,68 +1495,83 @@
     // =========================================================================
     // ПЕРЕКЛЮЧЕНИЕ РЕЖИМОВ И КОНСТРУКТОР
     // =========================================================================
-    function switchMode(mode) {
-      if (mode === 'card') {
-        viewCard.classList.remove('hidden');
-        viewBuilder.classList.add('hidden');
-        tabCard.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
-        tabCard.classList.remove('text-gray-600');
-        tabBuilder.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
-        tabBuilder.classList.add('text-gray-600');
-        applyStateToCard();
-        resetCardGame();
-      } else {
-        viewBuilder.classList.remove('hidden');
-        viewCard.classList.add('hidden');
-        tabBuilder.classList.add('bg-white', 'text-gray-900', 'shadow-sm');
-        tabBuilder.classList.remove('text-gray-600');
-        tabCard.classList.remove('bg-white', 'text-gray-900', 'shadow-sm');
-        tabCard.classList.add('text-gray-600');
-        syncBuilderUI();
-      }
-    }
     function applyStateToCard() {
       cardName.textContent = state.name;
       cardName.style.display = state.name ? 'block' : 'none';
-      cardQuestion.textContent = state.question || 'Встретим Новый год вместе?';
+      cardQuestion.textContent = state.question || PRESETS.snow.q;
     }
 
-    function syncBuilderUI() {
+    function autoGrowQuestion() {
+      inputQuestion.style.height = 'auto';
+      inputQuestion.style.height = inputQuestion.scrollHeight + 'px';
+    }
+
+    function updateSharePreview() {
+      const code = encodeState(state);
+      const base = window.location.href.split('#')[0];
+      const fullUrl = `${base}#${code}`;
+      const shortBase = base.replace(/^https?:\/\//, '');
+
+      shareUrlPreview.textContent = '';
+      shareUrlPreview.append(document.createTextNode(shortBase));
+      const hashEl = document.createElement('strong');
+      hashEl.textContent = `#${code}`;
+      shareUrlPreview.append(hashEl);
+      shareUrlPreview.dataset.fullUrl = fullUrl;
+    }
+
+    function syncBuilder() {
       inputName.value = state.name;
       inputQuestion.value = state.question;
       inputAnswer.value = state.answer;
       rangeFear.value = state.fear;
       rangeTries.value = state.tries;
-      fearVal.textContent = ${state.fear} px;
-      triesVal.textContent = ${state.tries};
+      fearVal.textContent = `${state.fear} px`;
+      triesVal.textContent = `${state.tries}`;
 
-      themeCards.forEach((c) => {
-        c.classList.toggle('active', c.dataset.theme === state.theme);
+      themeTiles.forEach((tile) => {
+        tile.classList.toggle('active', tile.dataset.theme === state.theme);
       });
-      updateShareUrl();
+
+      autoGrowQuestion();
+      updateSharePreview();
     }
 
-    function updateShareUrl() {
-      const code = encodeStateToHash(state);
-      const base = window.location.href.split('#')[0];
-      const fullUrl = ${base}#${code};
-      shareUrlPreview.textContent = #${code};
-      shareUrlPreview.dataset.fullUrl = fullUrl;
-      try {
-        history.replaceState(null, '', #${code});
-      } catch (e) {
-        // В некоторых iframe-средах replaceState может быть ограничен
+    function switchMode(mode) {
+      if (mode === 'card') {
+        viewCard.classList.remove('hidden');
+        viewBuilder.classList.add('hidden');
+        tabCard.classList.add('active');
+        tabBuilder.classList.remove('active');
+        applyStateToCard();
+        requestAnimationFrame(resetGame);
+      } else {
+        viewBuilder.classList.remove('hidden');
+        viewCard.classList.add('hidden');
+        tabBuilder.classList.add('active');
+        tabCard.classList.remove('active');
+        syncBuilder();
       }
     }
 
-    function showToast(msg) {
-      toast.textContent = msg;
+    function showToast(text) {
+      toast.textContent = text;
       toast.classList.add('show');
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => toast.classList.remove('show'), 2000);
     }
 
-    function copyTextSafe(text) {
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Ссылка скопирована!'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -1185,54 +1581,65 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('Скопировано!');
-      } catch (err) {
+        showToast('Ссылка скопирована!');
+      } catch (e) {
         showToast('Не удалось скопировать');
       }
       document.body.removeChild(ta);
     }
 
-    // События конструктора
     tabCard.addEventListener('click', () => switchMode('card'));
     tabBuilder.addEventListener('click', () => switchMode('builder'));
 
-    themeCards.forEach((card) => {
-      card.addEventListener('click', () => {
-        state.theme = card.dataset.theme;
-        syncBuilderUI();
+    themeTiles.forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const nextTheme = tile.dataset.theme;
+        const prevPreset = PRESETS[state.theme];
+        const nextPreset = PRESETS[nextTheme];
+
+        // Подставляем шаблонный текст только если пользователь ещё не писал свой
+        if (!state.question || state.question === prevPreset.q) {
+          state.question = nextPreset.q;
+        }
+        if (!state.answer || state.answer === prevPreset.a) {
+          state.answer = nextPreset.a;
+        }
+
+        state.theme = nextTheme;
+        syncBuilder();
       });
     });
 
     inputName.addEventListener('input', () => {
       state.name = inputName.value;
-      updateShareUrl();
+      updateSharePreview();
     });
 
     inputQuestion.addEventListener('input', () => {
       state.question = inputQuestion.value;
-      updateShareUrl();
+      autoGrowQuestion();
+      updateSharePreview();
     });
 
     inputAnswer.addEventListener('input', () => {
       state.answer = inputAnswer.value;
-      updateShareUrl();
+      updateSharePreview();
     });
 
     rangeFear.addEventListener('input', () => {
       state.fear = parseInt(rangeFear.value, 10);
-      fearVal.textContent = ${state.fear} px;
-      updateShareUrl();
+      fearVal.textContent = `${state.fear} px`;
+      updateSharePreview();
     });
 
     rangeTries.addEventListener('input', () => {
       state.tries = parseInt(rangeTries.value, 10);
-      triesVal.textContent = ${state.tries};
-      updateShareUrl();
+      triesVal.textContent = `${state.tries}`;
+      updateSharePreview();
     });
 
     btnCopyLink.addEventListener('click', () => {
-      const url = shareUrlPreview.dataset.fullUrl || window.location.href;
-      copyTextSafe(url);
+      copyText(shareUrlPreview.dataset.fullUrl || window.location.href);
     });
 
     btnPreviewCard.addEventListener('click', () => {
@@ -1240,27 +1647,37 @@
     });
 
     // =========================================================================
-    // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+    // ИНИЦИАЛИЗАЦИЯ
     // =========================================================================
-    window.addEventListener('resize', () => {
-      layoutButtons();
-      if (finaleOverlay.classList.contains('open')) {
-        resizeSkyCanvas();
-      }
-    });
-
-    window.addEventListener('load', () => {
-      // Читаем параметры из #hash, если открыли готовую ссылку
-      const decoded = decodeHashToState(window.location.hash);
+    function initFromHash() {
+      const decoded = decodeHash(window.location.hash);
       if (decoded) {
         Object.assign(state, decoded);
+        topTabs.classList.add('hidden');
+        switchMode('card');
+      } else {
+        topTabs.classList.remove('hidden');
+        applyStateToCard();
+        syncBuilder();
+        layoutButtons();
       }
+    }
 
-      applyStateToCard();
-      syncBuilderUI();
-      layoutButtons();
-      requestAnimationFrame(tickSpring);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        if (!viewCard.classList.contains('hidden')) layoutButtons();
+      }).observe(stage);
+    }
+
+    window.addEventListener('resize', () => {
+      if (!viewCard.classList.contains('hidden')) layoutButtons();
+      if (finaleOverlay.classList.contains('open')) resizeSky();
     });
+
+    window.addEventListener('hashchange', initFromHash);
+
+    initFromHash();
+    requestAnimationFrame(tickSpring);
   </script>
 </body>
 </html>
